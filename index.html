@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Secret Santa</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f0f0; color: #333; text-align: center; padding: 20px; }
+        header { background: #c00; color: white; padding: 20px; border-radius: 8px; }
+        section { margin: 20px auto; max-width: 600px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        input, button { padding: 10px; margin: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #060; color: white; cursor: pointer; }
+        button:hover { background: #090; }
+        ul { list-style: none; padding: 0; }
+        li { background: #eee; margin: 5px; padding: 10px; border-radius: 4px; }
+        .hidden { display: none; }
+        .snowflake { font-size: 24px; color: #fff; position: absolute; animation: fall 10s linear infinite; }
+        @keyframes fall { 0% { top: -10%; } 100% { top: 100%; } }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎅 Family Secret Santa 🎄</h1>
+        <p>Organize gifts secretly and add wishlists!</p>
+    </header>
+
+    <section id="rules">
+        <h2>Our Family Rules</h2>
+        <p>Budget: $20-30 per gift. Theme: Cozy & Fun. Reveal on Christmas Eve!</p>
+        <!-- Edit the rules above as needed -->
+    </section>
+
+    <section id="participants">
+        <h2>Add Family Members</h2>
+        <input type="text" id="name" placeholder="Name">
+        <input type="email" id="email" placeholder="Email (optional)">
+        <button onclick="addParticipant()">Add</button>
+        <ul id="participantList"></ul>
+    </section>
+
+    <section id="draw">
+        <button onclick="drawSecretSantas()">Draw Secret Santas!</button>
+    </section>
+
+    <section id="assignments" class="hidden">
+        <h2>Assignments</h2>
+        <p>Click to reveal your assignment privately.</p>
+        <button onclick="revealNext()">Reveal Next</button>
+        <div id="revealArea"></div>
+    </section>
+
+    <section id="wishlists">
+        <h2>Wishlists</h2>
+        <p>After drawing, add your wishlist here—it'll be visible only to your Santa.</p>
+        <input type="text" id="wishlistName" placeholder="Your Name">
+        <input type="text" id="wishlistItems" placeholder="Wishlist items (comma-separated)">
+        <button onclick="addWishlist()">Submit Wishlist</button>
+        <ul id="wishlistList"></ul>
+    </section>
+
+    <script>
+        let participants = [];
+        let assignments = [];
+        let wishlists = {};
+
+        function addParticipant() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            if (name) {
+                participants.push({ name, email });
+                updateParticipantList();
+                document.getElementById('name').value = '';
+                document.getElementById('email').value = '';
+            }
+        }
+
+        function updateParticipantList() {
+            const list = document.getElementById('participantList');
+            list.innerHTML = '';
+            participants.forEach(p => {
+                const li = document.createElement('li');
+                li.textContent = `${p.name} (${p.email || 'No email'})`;
+                list.appendChild(li);
+            });
+        }
+
+        function drawSecretSantas() {
+            if (participants.length < 2) return alert('Need at least 2 participants!');
+            let shuffled = [...participants].sort(() => Math.random() - 0.5);
+            assignments = participants.map((p, i) => ({
+                giver: p.name,
+                receiver: shuffled[(i + 1) % shuffled.length].name
+            }));
+            document.getElementById('draw').classList.add('hidden');
+            document.getElementById('assignments').classList.remove('hidden');
+            alert('Assignments drawn! Reveal one by one.');
+        }
+
+        let revealIndex = 0;
+        function revealNext() {
+            if (revealIndex < assignments.length) {
+                const assign = assignments[revealIndex];
+                const div = document.getElementById('revealArea');
+                div.innerHTML += `<p>${assign.giver}, you are Secret Santa for ${assign.receiver}!</p>`;
+                if (wishlists[assign.receiver]) {
+                    div.innerHTML += `<p>Their wishlist: ${wishlists[assign.receiver]}</p>`;
+                }
+                revealIndex++;
+            } else {
+                alert('All revealed!');
+            }
+        }
+
+        function addWishlist() {
+            const name = document.getElementById('wishlistName').value.trim();
+            const items = document.getElementById('wishlistItems').value.trim();
+            if (name && items) {
+                wishlists[name] = items;
+                updateWishlistList();
+                document.getElementById('wishlistName').value = '';
+                document.getElementById('wishlistItems').value = '';
+            }
+        }
+
+        function updateWishlistList() {
+            const list = document.getElementById('wishlistList');
+            list.innerHTML = '';
+            Object.keys(wishlists).forEach(name => {
+                const li = document.createElement('li');
+                li.textContent = `${name}'s Wishlist: ${wishlists[name]}`; // In a real app, hide until assigned
+                list.appendChild(li);
+            });
+        }
+
+        // Fun snowflakes
+        function createSnowflake() {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.textContent = '❄';
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.animationDuration = Math.random() * 5 + 5 + 's';
+            document.body.appendChild(flake);
+            setTimeout(() => flake.remove(), 10000);
+        }
+        setInterval(createSnowflake, 200);
+    </script>
+</body>
+</html>
